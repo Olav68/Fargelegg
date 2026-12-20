@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fargelegg">
+<meta name="theme-color" content="#ffc21a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Fargelegg anleggsmaskiner</title>
+<meta name="claude:search" content="En fargeleggingsapp for små barn med detaljerte strektegninger av anleggsmaskiner: gravemaskin, hjullaster, dumper, bulldoser, betongbil, veivals, traktorgraver, veihøvel, minigraver, mobilkran, teleskoplaster, brannbil med stige og politibil. Barnet kan trykke på en del for å fylle den med farge, tegne fritt med fargestift, eller bruke en magisk tusj som holder seg innenfor delen der streken startet. Store fargeklatter, lyder, angre og feiring når bildet er ferdig. Ligner en digital fargeleggingsbok med realistiske maskintegninger.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc21a,#2a2620);--ink:light-dark(#1d1d1d,#f6f1e6);--panel:light-dark(#fff8e1,#3a342b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.2 "Baloo 2",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:4px solid #1565ff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.top{display:flex;gap:8px;align-items:center}
+#thumbs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;flex:1;padding:4px}
+#thumbs button{flex:none;width:84px;height:66px;border-radius:14px;background:#fff;padding:2px;scroll-snap-align:start;border:4px solid transparent}
+#thumbs button[aria-pressed=true]{border-color:var(--ink)}
+#thumbs svg{width:100%;height:100%;display:block}
+.tool{width:56px;height:56px;border-radius:50%;background:var(--panel);display:grid;place-items:center;flex:none;position:relative;overflow:hidden}
+.tool[aria-pressed=true]{background:var(--ink)}
+.tool[aria-pressed=true] svg{stroke:var(--bg)}
+.tool svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;position:relative}
+.sep{width:4px;height:40px;border-radius:2px;background:var(--ink);opacity:.25;flex:none}
+#clear::before{content:"";position:absolute;inset:0;background:#e53935;transform:scaleY(0);transform-origin:bottom}
+#clear.hold::before{transform:scaleY(1);transition:transform 1s linear}
+.stage{position:relative;min-height:0}
+#pic{position:absolute;inset:0;width:100%;height:100%;display:block;background:#fff;border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.18);touch-action:none}
+svg .gf .f,svg .gf .d{stroke:#1d1d1d;stroke-linejoin:round;stroke-linecap:round}
+svg .gf .f{fill:#fff;stroke-width:2.6;transition:fill .15s}
+svg .gf .d{fill:none;stroke-width:1.3;pointer-events:none}
+svg .gb{mix-blend-mode:multiply}
+svg .gb path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:12}
+.txt{font:800 17px "Baloo 2",system-ui,sans-serif;fill:#1d1d1d;pointer-events:none;letter-spacing:1px}
+.lbl{font:700 22px Kalam,"Comic Sans MS",cursive;fill:#1d1d1d;pointer-events:none}
+#pic.fill .gb,#pic.clip .gb{pointer-events:none}
+.cbg{pointer-events:none;mix-blend-mode:multiply}
+.cbg path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:16}
+#pic.clip .gf .f{cursor:crosshair}
+#pic.fill .gf .f{cursor:pointer}
+#pic.brush{cursor:crosshair}
+#pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:6px;background:var(--panel);border-radius:22px}
+#pal button{width:clamp(42px,11vw,60px);aspect-ratio:1;border-radius:50%;border:4px solid #1d1d1d;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+#pal button[aria-pressed=true]{transform:scale(1.18) translateY(-4px);box-shadow:0 0 0 5px var(--bg),0 0 0 9px var(--ink)}
+#party{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:22px}
+#party i{position:absolute;width:16px;height:16px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(110vh) rotate(720deg);opacity:.6}}
+.bounce{animation:bnc .5s ease 3}
+@keyframes bnc{50%{transform:translateY(-10px) scale(1.02)}}
+@media (max-width:560px){.tool{width:48px;height:48px}.tool svg{width:26px;height:26px}.sep{display:none}#thumbs button{width:72px;height:56px}}
+@media (orientation:landscape) and (min-width:700px){
+ #app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+ .top{grid-column:1/-1}
+ #pal{flex-direction:column;flex-wrap:wrap;max-height:100%;overflow-y:auto}
+ #pal button{width:clamp(40px,8vh,60px)}
+}
+</style>
+<div id="app">
+ <div class="top">
+  <div id="thumbs" aria-label="Velg maskin"></div>
+  <button class="tool" id="mFill" aria-label="Fyll farge" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-7 7z"/><path d="M19 15c1 1.5 2 2.6 2 3.8a2 2 0 0 1-4 0c0-1.2 1-2.3 2-3.8z"/><path d="M3 21h11"/></svg></button>
+  <button class="tool" id="mBrush" aria-label="Fargestift" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l2-6L16 4l4 4L10 18z"/><path d="M14 6l4 4"/><path d="M4 20l6-2"/></svg></button>
+  <button class="tool" id="mClip" aria-label="Magisk tusj – holder seg innenfor strekene" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4" stroke-dasharray="3 2.5"/><path d="M8 17l1.5-4.5L15 7l2 2-5.5 5.5z"/></svg></button>
+  <span class="sep"></span>
+  <button class="tool" id="undo" aria-label="Angre"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="tool" id="clear" aria-label="Hold inne for å starte på nytt"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+  <button class="tool" id="snd" aria-label="Lyd av/på"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+ </div>
+ <div class="stage">
+  <svg id="pic" class="fill" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img"><g class="gf"></g><g class="gb"></g></svg>
+  <div id="party"></div>
+ </div>
+ <div id="pal" aria-label="Farger"></div>
+</div>
+<script>
+{
+/* ---------- tegnehjelpere (f = fargbart felt, d = detaljstrek) ---------- */
+const n=v=>+v.toFixed(1);
+const P=(d,c="f")=>`<path class="${c}" d="${d}"/>`;
+const R=(x,y,w,h,rx=0,c="f")=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const C=(x,y,r,c="f")=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
+const E=(x,y,rx,ry,c="f")=>`<ellipse class="${c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+const poly=p=>P("M"+p.map(q=>n(q[0])+" "+n(q[1])).join("L")+"Z");
+function radial(x,y,r1,r2,step,off=0){let d="";for(let a=off;a<360+off;a+=step){const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);d+=`M${n(x+c*r1)} ${n(y+s*r1)}L${n(x+c*r2)} ${n(y+s*r2)}`}return P(d,"d")}
+function wheel(x,y,R1,r2,r3){
+ let b="";for(let a=0;a<360;a+=60){const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);b+=C(n(x+c*(r3+5)),n(y+s*(r3+5)),1.5,"d")}
+ return C(x,y,R1)+radial(x,y,R1-6,R1,15)+C(x,y,R1-6,"d")+C(x,y,r2)+C(x,y,r2-4,"d")+C(x,y,r3)+b;
+}
+function cyl(ax,ay,bx,by,w=9,fr=.55){
+ const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux,mx=ax+dx*fr,my=ay+dy*fr,h=w/2,r=w*.24;
+ const rod=poly([[mx-ux*4+px*r,my-uy*4+py*r],[bx+px*r,by+py*r],[bx-px*r,by-py*r],[mx-ux*4-px*r,my-uy*4-py*r]]);
+ const body=poly([[ax+px*h,ay+py*h],[mx+px*h,my+py*h],[mx-px*h,my-py*h],[ax-px*h,ay-py*h]]);
+ return rod+body+C(n(ax),n(ay),2.6,"d")+C(n(bx),n(by),2.6,"d")+P(`M${n(mx-ux*8+px*h)} ${n(my-uy*8+py*h)}L${n(mx-ux*8-px*h)} ${n(my-uy*8-py*h)}`,"d");
+}
+function beam(ax,ay,bx,by,w){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),px=-dy/L*w/2,py=dx/L*w/2;return poly([[ax+px,ay+py],[bx+px,by+py],[bx-px,by-py],[ax-px,ay-py]])}
+function ladder(ax,ay,bx,by,w,step){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux,h=w/2-3;let d=`M${n(ax+px*h)} ${n(ay+py*h)}L${n(bx+px*h)} ${n(by+py*h)}M${n(ax-px*h)} ${n(ay-py*h)}L${n(bx-px*h)} ${n(by-py*h)}`;for(let t=step;t<L;t+=step){const x=ax+ux*t,y=ay+uy*t;d+=`M${n(x+px*h)} ${n(y+py*h)}L${n(x-px*h)} ${n(y-py*h)}`}return beam(ax,ay,bx,by,w)+P(d,"d")}
+const vlines=(x,y,w,h,s)=>{let d="";for(let i=x;i<=x+w;i+=s)d+=`M${i} ${y}V${y+h}`;return P(d,"d")};
+const hlines=(x,y,w,h,s)=>{let d="";for(let i=y;i<=y+h;i+=s)d+=`M${x} ${i}H${x+w}`;return P(d,"d")};
+const ticks=(x1,x2,y,len,s)=>{let d="";for(let x=x1;x<=x2;x+=s)d+=`M${x} ${y}v${len}`;return P(d,"d")};
+const ground=P("M-10 310V238Q40 230 110 236T230 234T410 238V310Z")+P("M30 252q10-4 20 0M140 262q12-5 24 0M250 254q10-4 20 0M60 276q10-4 20 0M180 280q8-3 16 0","d");
+const BG=R(-10,-10,420,330)+ground;
+
+/* ---------- maskinene ---------- */
+const dz=(dx,dy)=>`M${100+dx} ${240+dy}H${280+dx}Q${298+dx} ${240+dy} ${290+dx} ${224+dy}L${270+dx} ${180+dy}Q${262+dx} ${164+dy} ${248+dx} ${172+dy}L${104+dx} ${206+dy}Q${86+dx} ${212+dy} ${88+dx} ${226+dy}Q${90+dx} ${240+dy} ${100+dx} ${240+dy}Z`;
+function dzTopTicks(){let d="";for(let t=.04;t<1;t+=.065){const x=104+144*t,y=206-34*t;d+=`M${n(x)} ${n(y)}l${n(-1)} ${n(-4.5)}`}return P(d,"d")}
+const cabTruck=(y0)=>P(`M38 ${y0+84}V${y0+16}Q38 ${y0} 54 ${y0}H108L130 ${y0+36}V${y0+84}Z`)+P(`M50 ${y0+34}V${y0+12}H102L118 ${y0+34}Z`)+P(`M46 ${y0+40}H124V${y0+80}M112 ${y0+52}h6M86 ${y0+12}V${y0+34}`,"d")+R(28,y0+44,12,34,3)+hlines(30,y0+50,8,24,6)+R(28,y0+30,10,8,2)+R(24,y0+78,22,10,3)+R(64,y0-10,16,8,3)+P(`M40 ${y0+8}L28 ${y0+4}V${y0+20}H34M60 ${y0+84}v10h14`,"d");
+
+const M=[
+{id:"grave",n:"Gravemaskin",s:
+ R(72,192,190,40,20)+R(60,200,190,44,22)+ticks(80,232,200,4,8)+ticks(80,232,240,4,8)+R(74,209,162,26,13)
+ +C(84,222,13)+C(84,222,5,"d")+C(226,222,13)+radial(226,222,7,13,30)+C(112,227,7)+C(140,227,7)+C(168,227,7)+C(196,227,7)
+ +R(110,184,110,18,3)+P("M60 184V140Q60 130 70 130H94V184Z")+P("M64 150Q78 146 92 150","d")
+ +P("M88 184V128Q88 120 96 120H222V184Z")+vlines(100,138,36,26,6)+P("M88 168H150M96 128H140","d")
+ +R(118,104,8,18,2)+P("M96 120V110H140V120M110 110V120M125 110V120","d")
+ +P("M150 120V64Q150 58 156 58H198L222 120Z")+P("M158 112V66H194L210 112Z")+P("M180 66V112M214 96L228 88V100","d")+R(164,50,16,8,3)
+ +P("M200 150L212 128L294 56L318 70L236 156Z")+P("M216 134L296 64","d")+cyl(220,170,278,111,10)
+ +P("M286 46Q296 36 306 44L320 70L348 162L328 170L296 66Z")+cyl(238,104,292,50,9)+cyl(318,64,344,146,8)
+ +P("M326 160L354 156Q370 196 338 220L310 206Z")+P("M330 158L346 146L354 156M314 208l-7 6M322 212l-7 7M330 216l-6 7","d")},
+{id:"laster",n:"Hjullaster",s:
+ R(72,120,10,32,3)+R(92,132,14,20,4)+P("M44 202V160Q44 150 54 150H162V202Z")+R(52,158,44,26,3,"d")+vlines(57,160,36,22,5)+C(48,190,3,"d")
+ +R(140,64,100,10,4)+P("M146 152V74H222L236 152Z")+P("M156 144V82H216L228 144Z")+P("M186 82V144M176 114h6M232 96L244 90V102","d")+R(180,54,16,8,3)
+ +R(160,158,112,44,6)+C(262,168,6)+C(162,182,6,"d")+P("M146 206V170M158 206V170M146 180H158M146 192H158","d")
+ +P("M232 168L246 150L322 178L316 196Z")+cyl(232,192,300,172,10)+P("M286 160L302 146L314 170","d")
+ +P("M300 160H354L364 232L304 236Q288 198 300 160Z")+P("M322 162L326 233M342 162L348 232","d")+P("M304 236L364 232L366 239L306 243Z")
+ +wheel(110,212,34,20,8)+wheel(255,212,34,20,8)
+ +P("M66 206A44 44 0 0 1 154 206H148A38 38 0 0 0 72 206Z")+P("M211 206A44 44 0 0 1 299 206H293A38 38 0 0 0 217 206Z")},
+{id:"dumper",n:"Dumper",s:
+ P("M156 121Q200 74 252 96Q300 70 356 104Z")+P("M200 104q6-6 12 0M270 98q5-5 10 0M310 100q6-6 12 0M232 110q4-4 8 0","d")
+ +P("M148 196V120L362 102L352 196Z")+P("M148 130L361 112M196 116V196M244 112V196M292 108V196M336 104V196","d")
+ +P("M150 121L116 114V108L152 112Z")+R(38,194,322,18,4)+R(140,200,70,22,8)+P("M150 211H200","d")
+ +cabTruck(116)
+ +wheel(95,222,28,17,7)+wheel(255,222,28,17,7)+wheel(315,222,28,17,7)
+ +P("M61 214A34 34 0 0 1 129 214M221 214A34 34 0 0 1 285 214M287 214A34 34 0 0 1 349 214","d")},
+{id:"doser",n:"Bulldoser",s:
+ R(132,106,10,36,3)+R(150,122,12,20,4)+R(174,72,84,10,3)+P("M180 142V82H252V142Z")+P("M190 132V90H242V132Z")+P("M216 90V132","d")+R(206,62,16,8,3)
+ +P("M114 140V128H170M128 128V140M150 128V140","d")
+ +P("M108 198V146Q108 140 114 140H276V198Z")+vlines(124,150,40,16,5)+P("M108 172H276","d")
+ +R(100,146,12,46,3)+hlines(102,154,8,32,8)
+ +cyl(266,166,300,196,8)+P("M282 196L318 200L332 242H318L308 214L282 212Z")+P("M290 204L316 206","d")
+ +P(dz(10,-8))+P(dz(0,0))+ticks(104,280,240,5,9)+dzTopTicks()
+ +C(262,184,16)+radial(262,184,9,16,30)+C(262,184,9,"d")+C(100,224,13)+C(100,224,5,"d")
+ +C(130,230,8)+C(160,230,8)+C(190,230,8)+C(220,230,8)+C(248,230,8)
+ +P("M60 196L132 210V222L60 212Z")+cyl(68,176,118,152,9)
+ +P("M34 140Q14 192 36 242H72V140Z")+P("M58 140V242M30 160H72M24 192H72M30 224H72","d")+P("M36 242H72V248H38Z")},
+{id:"betong",n:"Betongbil",s:
+ P("M328 116L346 92H372L358 122Z")+P("M330 168L372 186L366 198L326 182Z")
+ +P("M358 128V196M368 126V196M358 140H368M358 154H368M358 168H368M358 182H368","d")
+ +P("M150 202L172 160L196 202Z")+P("M300 202L318 168L340 202Z")
+ +`<g transform="rotate(-10 245 145)">${E(245,145,100,50)}${E(205,145,12,44)}${E(285,145,12,44)}${E(165,145,6,30,"d")}${P("M250 96Q262 145 250 194","d")}</g>`
+ +R(128,150,18,48,6)+P("M131 162h12M131 186h12","d")+R(38,200,322,16,4)
+ +cabTruck(120)
+ +wheel(92,224,26,16,6)+wheel(252,224,26,16,6)+wheel(310,224,26,16,6)},
+{id:"vals",n:"Veivals",s:
+ R(188,64,114,12,4)+C(198,60,3.5,"d")+C(292,60,3.5,"d")+P("M200 146V76H290L296 146Z")+P("M210 136V86H280L286 136Z")+P("M246 86V136","d")+R(237,54,16,8,3)
+ +P("M128 196V152Q128 144 136 144H332V196Z")+vlines(296,154,28,30,5)+P("M128 170H200M190 196v12h14v-12","d")+C(326,186,3,"d")
+ +P("M138 170L162 164V192L138 198Z")
+ +C(100,200,36)+C(100,200,30,"d")+C(100,200,13)+C(100,200,6,"d")+radial(100,200,30,36,30,15)
+ +P("M50 200A50 50 0 0 1 150 200H138A38 38 0 0 0 62 200Z")+P("M58 218L66 226","d")
+ +wheel(290,205,34,20,8)+P("M246 198A44 44 0 0 1 334 198H328A38 38 0 0 0 252 198Z")},
+{id:"traktorgraver",n:"Traktorgraver",s:
+ R(70,178,232,24,6)+R(96,124,8,30,3)+P("M70 196V160Q70 152 78 152H152V196Z")+vlines(80,160,40,24,5)+P("M70 174H152","d")
+ +R(240,158,52,40,6)+P("M248 170H284","d")
+ +R(144,62,104,10,4)+P("M150 192V72H240L246 192Z")+P("M160 150V82H230L236 150Z")+P("M196 82V150M186 166h6","d")+R(188,52,16,8,3)
+ +cyl(150,184,82,192,9)+poly([[168,158],[174,168],[58,198],[52,188]])
+ +P("M18 168H58L62 222Q40 230 20 226Q12 200 18 168Z")+P("M36 170L38 226M50 169L52 224","d")+P("M20 226Q40 230 62 222L64 228Q40 236 18 232Z")
+ +R(288,162,18,32,4)+P("M300 196L318 224H330L312 194Z")+R(310,224,26,8,3)
+ +cyl(294,192,338,108,9)+P("M290 176L300 164L344 86L356 96L306 182Z")
+ +P("M338 84Q350 72 362 82L376 186L360 192Z")+cyl(326,110,350,78,7)+cyl(362,92,372,170,6)
+ +P("M358 186L382 182Q390 206 370 222L352 210Z")+P("M356 212l-6 6M363 217l-5 7M370 221l-3 7","d")
+ +wheel(110,214,26,16,6)+wheel(250,204,36,22,8)
+ +P("M206 198A44 44 0 0 1 294 198H288A38 38 0 0 0 212 198Z")+P("M80 208A30 30 0 0 1 140 208","d")},
+{id:"hovel",n:"Veihøvel",s:
+ R(30,186,18,22,3)+poly([[48,194],[48,180],[192,146],[208,146],[208,164],[192,164],[60,198]])+P("M60 186L196 154","d")
+ +E(150,196,36,8)+cyl(140,154,132,184,8)+cyl(172,150,168,180,8)
+ +P("M116 222Q106 200 116 180L178 172Q168 196 180 218Z")+P("M118 190L174 184M120 214L176 210","d")+P("M116 222L180 218L181 224L117 228Z")
+ +R(300,112,8,32,3)+P("M232 196V150Q232 142 240 142H362V196Z")+vlines(326,152,28,30,5)+P("M232 168H310","d")
+ +R(184,62,94,10,4)+P("M192 196V72H268L274 196Z")+P("M200 150V82H262L266 150Z")+P("M232 82V150M222 166h6","d")+R(222,52,16,8,3)
+ +wheel(60,212,26,16,6)+wheel(272,212,28,17,7)+wheel(334,212,28,17,7)
+ +P("M240 204A34 34 0 0 1 304 204M302 204A34 34 0 0 1 366 204","d")},
+{id:"minigraver",n:"Minigraver",s:
+ R(96,196,140,34,17)+R(86,204,140,38,19)+ticks(100,212,204,4,8)+ticks(100,212,238,4,8)
+ +C(106,223,11)+C(106,223,4,"d")+C(206,223,11)+radial(206,223,5,11,30)+C(132,226,7)+C(156,226,7)+C(180,226,7)
+ +P("M210 214L234 208V220L210 226Z")+P("M228 204H262L266 238H232Z")+P("M234 214H262","d")
+ +R(110,188,100,16,3)+P("M84 188V150Q84 140 96 140H112V188Z")
+ +P("M104 188V142Q104 134 112 134H206V188Z")+vlines(114,150,30,24,5)+P("M104 170H206","d")
+ +R(124,58,82,10,4)+P("M130 136V68H192L202 136Z")+P("M138 128V76H186L194 128Z")+P("M162 76V128","d")
+ +cyl(212,186,252,130,9)+P("M200 178L214 160Q250 100 290 94L298 108Q260 116 226 184Z")
+ +P("M284 92Q292 84 302 90L318 176L302 180Z")+cyl(248,120,292,90,7)
+ +P("M302 174L324 170Q334 196 314 212L292 200Z")+P("M296 202l-6 5M303 207l-5 6M310 211l-3 7","d")},
+{id:"kran",n:"Mobilkran",s:
+ R(30,190,340,20,4)+R(150,196,20,10,2)+R(156,206,8,24,2)+R(146,230,28,6,2)+R(348,196,16,10,2)+R(352,206,8,24,2)+R(342,230,26,6,2)
+ +P("M24 200V150Q24 140 34 140H84L98 166V200Z")+P("M34 164V148H80L90 164Z")+P("M58 148V164M30 172H96M84 180h6","d")+R(16,170,10,24,3)+hlines(18,175,6,16,4)+R(14,194,20,10,3)
+ +R(214,166,140,26,6)+P("M214 180H354","d")+R(318,138,46,30,6)+hlines(322,146,38,16,6)
+ +P("M226 168V142Q226 136 232 136H262L268 168Z")+P("M234 162V142H260L264 162Z")
+ +cyl(272,170,238,122,11)
+ +beam(300,150,180,94,20)+beam(185,96,110,61,15)+beam(115,63,56,36,11)+C(300,150,5,"d")+C(54,35,7)
+ +P("M54 42V104","d")+R(46,104,16,20,3)+P("M54 124v8a6 6 0 1 1-6 6","d")
+ +wheel(70,220,22,14,5)+wheel(122,220,22,14,5)+wheel(266,220,22,14,5)+wheel(318,220,22,14,5)},
+{id:"telelaster",n:"Teleskoplaster",s:
+ cyl(244,174,182,114,10)+beam(306,158,112,92,22)+beam(118,94,56,73,16)+C(306,158,5,"d")+C(54,72,8)
+ +R(34,62,12,54,3)+P("M40 112H8V118H40Z")+P("M40 66H8V72H40Z")
+ +P("M60 200V176Q60 168 68 168H322V200Z")+R(232,148,92,32,8)+vlines(286,154,30,20,5)+P("M60 186H322","d")
+ +R(114,72,84,10,4)+P("M120 174V82H184L192 174Z")+P("M128 164V90H178L184 164Z")+P("M152 90V164M146 168h6","d")+R(146,62,16,8,3)
+ +wheel(100,212,28,17,7)+wheel(270,212,28,17,7)
+ +P("M60 206A40 40 0 0 1 140 206H134A34 34 0 0 0 66 206Z")+P("M230 206A40 40 0 0 1 310 206H304A34 34 0 0 0 236 206Z")},
+{id:"brannbil",n:"Brannbil",s:
+ R(30,192,340,18,4)+P("M120 198V140H350Q358 140 358 148V198Z")
+ +R(130,148,52,42,3)+R(190,148,52,42,3)+R(250,148,52,42,3)+R(310,148,40,42,3)+hlines(132,156,48,28,7)+hlines(192,156,48,28,7)+hlines(252,156,48,28,7)+hlines(312,156,36,28,7)
+ +R(350,194,20,10,3)+R(270,128,72,14,4)+R(288,112,34,18,4)
+ +cyl(298,132,268,108,10)+ladder(305,118,74,42,18,13)+ladder(150,67,74,42,12,10)+C(305,118,5,"d")
+ +R(44,30,32,24,3)+P("M48 38H72M48 46H72","d")
+ +P("M22 200V120Q22 110 32 110H118V200Z")+R(30,120,36,30,2)+R(74,120,36,30,2)+P("M28 156H70V196M74 156H114V196M60 166h6M104 166h6","d")
+ +R(38,100,54,10,4)+P("M56 100V110M74 100V110","d")+R(12,160,12,30,3)+hlines(14,166,8,18,6)+R(10,192,26,12,3)+R(12,148,10,8,2)+P("M24 124L12 120V138H18","d")
+ +wheel(72,222,24,15,6)+wheel(270,222,24,15,6)+wheel(322,222,24,15,6)
+ +P("M44 212A30 30 0 0 1 100 212M242 212A30 30 0 0 1 298 212M294 212A30 30 0 0 1 350 212","d")},
+{id:"politi",n:"Politibil",s:
+ P("M30 206V180Q30 166 46 162L98 154L132 122Q138 116 148 116H300Q316 116 326 132L344 160Q360 164 362 180V206Z")
+ +P("M106 156L136 126H196V156Z")+P("M206 156V126H290Q300 126 306 136L318 156Z")
+ +R(32,182,328,12)+vlines(44,182,312,12,12)
+ +`<text class="txt" x="150" y="177" text-anchor="middle">POLITI</text>`
+ +R(190,106,50,10,4)+P("M215 106V116","d")
+ +P("M200 160V204M262 160V204M246 166h8M104 158L98 168","d")
+ +R(32,168,14,9,3)+R(346,166,12,10,2)+R(22,198,32,10,4)+R(338,198,30,10,4)
+ +P("M58 206A34 34 0 0 1 126 206M262 206A34 34 0 0 1 330 206","d")
+ +wheel(92,210,26,16,6)+wheel(296,210,26,16,6)}
+];
+
+/* ---------- tilstand ---------- */
+const COL=["#e53935","#ff8f00","#ffd600","#8bc34a","#2e7d32","#4fc3f7","#1565c0","#8e24aa","#f06292","#795548","#9e9e9e","#212121","#ffffff"];
+const TONE=[262,294,330,349,392,440,494,523,587,659,698,784,880];
+const KEY="fargelegg-anlegg-v1";
+let st={m:0,c:2,f:{},b:{},snd:true,mode:"fill"};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.f)st={...st,...s}}catch(e){}
+const hd=window.claude?.hot?.data;if(hd&&hd.f)st={...st,...hd};
+st.b=st.b||{};
+const okC=c=>/^#[0-9a-f]{6}$/i.test(c),okD=d=>/^[ML0-9 .-]+$/.test(d);
+const undo=[],partied={};
+const $=i=>document.getElementById(i);
+const pic=$("pic");
+const fills=id=>st.f[id]||(st.f[id]={});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>st);
+const brushSvg=id=>(st.b[id]||[]).filter(s=>s.r==null&&okC(s.c)&&okD(s.d)).map(s=>`<path d="${s.d}" stroke="${s.c}"/>`).join("");
+const label=m=>`<text class="lbl" x="392" y="290" text-anchor="end">${m.n}</text>`;
+const NS="http://www.w3.org/2000/svg",mk=t=>document.createElementNS(NS,t);
+function defsOf(svg){let d=svg.querySelector("defs.cd");if(!d){d=mk("defs");d.setAttribute("class","cd");svg.prepend(d)}return d}
+function clipGroup(svg,r,pre){
+ let g=svg.querySelector(`.cbg[data-r="${r}"]`);if(g)return g;
+ const sh=svg.querySelectorAll(".gf .f")[r];if(!sh)return null;
+ sh.id=pre+"s"+r;
+ const cp=mk("clipPath"),u=mk("use");cp.id=pre+"c"+r;u.setAttribute("href","#"+sh.id);cp.appendChild(u);defsOf(svg).appendChild(cp);
+ g=mk("g");g.setAttribute("class","cbg");g.dataset.r=r;g.setAttribute("clip-path",`url(#${cp.id})`);sh.after(g);return g;
+}
+function paint(svg,m,pre){
+ const f=st.f[m.id]||{};
+ svg.querySelectorAll(".gf .f").forEach((e,i)=>e.style.fill=okC(f[i]||"")?f[i]:"#fff");
+ svg.querySelector(".gb").innerHTML=brushSvg(m.id);
+ svg.querySelectorAll(".cbg").forEach(g=>g.remove());defsOf(svg).innerHTML="";
+ (st.b[m.id]||[]).forEach(s=>{
+  if(s.r==null||!okC(s.c)||!okD(s.d))return;
+  const g=clipGroup(svg,+s.r,pre);if(!g)return;
+  const p=mk("path");p.setAttribute("d",s.d);p.setAttribute("stroke",s.c);g.appendChild(p);
+ });
+}
+function thumbs(){
+ $("thumbs").innerHTML=M.map((m,i)=>`<button aria-label="${m.n}" aria-pressed="${i===st.m}" data-i="${i}"><svg viewBox="0 0 400 300"><g class="gf">${BG+m.s}</g><g class="gb"></g></svg></button>`).join("");
+ $("thumbs").querySelectorAll("svg").forEach((s,i)=>paint(s,M[i],"t"+i));
+}
+function show(){
+ const m=M[st.m];
+ pic.querySelector(".gf").innerHTML=BG+m.s+label(m);
+ pic.setAttribute("aria-label",m.n);
+ pic.querySelectorAll(".gf .f").forEach((e,i)=>e.dataset.i=i);
+ paint(pic,m,"p");
+ $("thumbs").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i===st.m));
+}
+function pal(){$("pal").innerHTML=COL.map((c,i)=>`<button style="background:${c}" aria-label="Farge ${i+1}" aria-pressed="${i===st.c}" data-i="${i}"></button>`).join("")}
+function setMode(md){
+ st.mode=md;for(const k of["fill","brush","clip"])pic.classList.toggle(k,md===k);
+ $("mFill").setAttribute("aria-pressed",md==="fill");$("mBrush").setAttribute("aria-pressed",md==="brush");$("mClip").setAttribute("aria-pressed",md==="clip");
+}
+let ac;
+function beep(f,t=0,d=.18){
+ if(!st.snd)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
+ o.type="triangle";o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(f*1.5,s+d*.6);
+ g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.3,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+ o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch(e){}
+}
+function sndIcon(){$("wave").style.opacity=st.snd?1:.15}
+function party(){
+ const p=$("party");p.innerHTML=Array.from({length:60},()=>`<i style="left:${Math.random()*100}%;top:${-Math.random()*30}%;background:${COL[Math.floor(Math.random()*11)]};animation-delay:${Math.random()*.6}s"></i>`).join("");
+ [523,659,784,1047].forEach((f,i)=>beep(f,i*.15,.3));
+ pic.classList.remove("bounce");void pic.getBoundingClientRect();pic.classList.add("bounce");
+ setTimeout(()=>p.innerHTML="",2600);
+}
+function refreshThumb(){const s=$("thumbs").querySelectorAll("svg")[st.m];if(s)paint(s,M[st.m],"t"+st.m)}
+function checkDone(){
+ const m=M[st.m],f=fills(m.id),all=pic.querySelectorAll(".gf .f").length;
+ const done=Object.values(f).filter(c=>c&&c!=="#ffffff").length;
+ if(!partied[m.id]&&done>=all*.85){partied[m.id]=1;setTimeout(party,200)}
+}
+/* ---------- tegning ---------- */
+const pt=(e,node=pic)=>{const p=pic.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(node.getScreenCTM().inverse());return[Math.round(q.x),Math.round(q.y)]};
+let pid=null,cur=null,last=null;
+pic.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ const m=M[st.m];
+ if(st.mode==="fill"){
+  const t=e.target.closest(".gf .f");if(!t)return;
+  const f=fills(m.id),i=t.dataset.i,c=COL[st.c];
+  if((f[i]||"#fff")===c){beep(TONE[st.c]);return}
+  undo.push({t:"f",id:m.id,i,old:f[i]});if(undo.length>300)undo.shift();
+  f[i]=c;t.style.fill=c;beep(TONE[st.c]);checkDone();save();refreshThumb();
+  return;
+ }
+ if(pid!==null)return;
+ let host=pic.querySelector(".gb"),node=pic,r;
+ if(st.mode==="clip"){
+  const t=e.target.closest(".gf .f");if(!t)return;
+  r=+t.dataset.i;host=clipGroup(pic,r,"p");node=t.parentNode;if(!host)return;
+ }
+ pid=e.pointerId;try{pic.setPointerCapture(pid)}catch(x){}
+ last=pt(e,node);cur={c:COL[st.c],d:`M${last[0]} ${last[1]}L${last[0]} ${last[1]+.1}`,r,node};
+ const el=mk("path");el.setAttribute("stroke",cur.c);el.setAttribute("d",cur.d);
+ host.appendChild(el);cur.el=el;beep(TONE[st.c],0,.1);
+});
+pic.addEventListener("pointermove",e=>{
+ if(e.pointerId!==pid||!cur)return;
+ const p=pt(e,cur.node);if(Math.hypot(p[0]-last[0],p[1]-last[1])<2.5)return;
+ last=p;cur.d+=`L${p[0]} ${p[1]}`;cur.el.setAttribute("d",cur.d);
+});
+function endStroke(e){
+ if(e.pointerId!==pid)return;pid=null;if(!cur)return;
+ const m=M[st.m];const s={c:cur.c,d:cur.d};if(cur.r!=null)s.r=cur.r;(st.b[m.id]=st.b[m.id]||[]).push(s);
+ undo.push({t:"b",id:m.id});cur=null;save();refreshThumb();
+}
+["pointerup","pointercancel"].forEach(x=>pic.addEventListener(x,endStroke));
+/* ---------- knapper ---------- */
+$("thumbs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.m=+b.dataset.i;show();beep(392);save()});
+$("pal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.c=+b.dataset.i;pal();beep(TONE[st.c],0,.12);save()});
+$("mFill").addEventListener("click",()=>{setMode("fill");beep(440);save()});
+$("mBrush").addEventListener("click",()=>{setMode("brush");beep(523);save()});
+$("mClip").addEventListener("click",()=>{setMode("clip");beep(587);save()});
+$("undo").addEventListener("click",()=>{
+ const u=undo.pop();if(!u){beep(200);return}
+ if(u.t==="f"){const f=fills(u.id);if(u.old)f[u.i]=u.old;else delete f[u.i]}
+ else (st.b[u.id]||[]).pop();
+ const mi=M.findIndex(m=>m.id===u.id);if(mi!==st.m)st.m=mi;
+ show();refreshThumb();beep(330);save();
+});
+let ht;const clr=$("clear");
+const stopHold=()=>{clearTimeout(ht);clr.classList.remove("hold")};
+clr.addEventListener("pointerdown",e=>{e.preventDefault();clr.classList.add("hold");ht=setTimeout(()=>{
+ const m=M[st.m];st.f[m.id]={};st.b[m.id]=[];delete partied[m.id];
+ for(let i=undo.length-1;i>=0;i--)if(undo[i].id===m.id)undo.splice(i,1);
+ show();refreshThumb();save();stopHold();beep(600,0,.1);beep(400,.12,.15)},1000)});
+["pointerup","pointerleave","pointercancel"].forEach(x=>clr.addEventListener(x,stopHold));
+$("snd").addEventListener("click",()=>{st.snd=!st.snd;sndIcon();save();beep(523)});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("gesturestart",e=>e.preventDefault());
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+thumbs();pal();show();sndIcon();setMode(["brush","clip"].includes(st.mode)?st.mode:"fill");
+}
+</script>
+</body>
+</html>
