@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Ola’s tegnebok</title>
-<meta name="claude:search" content="En fargeleggingsapp for små barn med detaljerte strektegninger av anleggsmaskiner: gravemaskin, hjullaster, dumper, bulldoser, betongbil, veivals, traktorgraver, veihøvel, minigraver, mobilkran, teleskoplaster, brannbil med stige og politibil. Barnet kan trykke på en del for å fylle den med farge, tegne fritt med fargestift, eller bruke en magisk tusj som holder seg innenfor delen der streken startet. Forsiden er et bibliotek med alle tegningene som store kort, også egne opplastede strektegninger med flomfylling. Store fargeklatter, lyder, angre og feiring når bildet er ferdig. Ligner en digital fargeleggingsbok med realistiske maskintegninger.">
+<meta name="claude:search" content="En fargeleggingsapp for små barn med detaljerte strektegninger av anleggsmaskiner: gravemaskin, hjullaster, dumper, bulldoser, betongbil, veivals, traktorgraver, veihøvel, minigraver, mobilkran, teleskoplaster, brannbil med stige, politibil, personløfter, knuser, lagertruck og anleggsdumper. Barnet kan trykke på en del for å fylle den med farge, tegne fritt med fargestift, eller bruke en magisk tusj som holder seg innenfor delen der streken startet. Forsiden er et bibliotek med alle tegningene som store kort, også egne opplastede strektegninger med flomfylling. Store fargeklatter, lyder, angre og feiring når bildet er ferdig. Ligner en digital fargeleggingsbok med realistiske maskintegninger.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -177,6 +177,7 @@ function cyl(ax,ay,bx,by,w=9,fr=.55){
 }
 function beam(ax,ay,bx,by,w){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),px=-dy/L*w/2,py=dx/L*w/2;return poly([[ax+px,ay+py],[bx+px,by+py],[bx-px,by-py],[ax-px,ay-py]])}
 function ladder(ax,ay,bx,by,w,step){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux,h=w/2-3;let d=`M${n(ax+px*h)} ${n(ay+py*h)}L${n(bx+px*h)} ${n(by+py*h)}M${n(ax-px*h)} ${n(ay-py*h)}L${n(bx-px*h)} ${n(by-py*h)}`;for(let t=step;t<L;t+=step){const x=ax+ux*t,y=ay+uy*t;d+=`M${n(x+px*h)} ${n(y+py*h)}L${n(x-px*h)} ${n(y-py*h)}`}return beam(ax,ay,bx,by,w)+P(d,"d")}
+function lattice(ax,ay,bx,by,w,step){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux,h=w/2-3;let d=`M${n(ax+px*h)} ${n(ay+py*h)}L${n(bx+px*h)} ${n(by+py*h)}M${n(ax-px*h)} ${n(ay-py*h)}L${n(bx-px*h)} ${n(by-py*h)}`,k=0;for(let t=0;t+step<=L;t+=step,k++){const x0=ax+ux*t,y0=ay+uy*t,x1=ax+ux*(t+step),y1=ay+uy*(t+step),sg=k%2?1:-1;d+=`M${n(x0+px*h*sg)} ${n(y0+py*h*sg)}L${n(x1-px*h*sg)} ${n(y1-py*h*sg)}M${n(x1+px*h)} ${n(y1+py*h)}L${n(x1-px*h)} ${n(y1-py*h)}`}return beam(ax,ay,bx,by,w)+P(d,"d")}
 const vlines=(x,y,w,h,s)=>{let d="";for(let i=x;i<=x+w;i+=s)d+=`M${i} ${y}V${y+h}`;return P(d,"d")};
 const hlines=(x,y,w,h,s)=>{let d="";for(let i=y;i<=y+h;i+=s)d+=`M${x} ${i}H${x+w}`;return P(d,"d")};
 const ticks=(x1,x2,y,len,s)=>{let d="";for(let x=x1;x<=x2;x+=s)d+=`M${x} ${y}v${len}`;return P(d,"d")};
@@ -286,16 +287,22 @@ const M=[
  +R(114,72,84,10,4)+P("M120 174V82H184L192 174Z")+P("M128 164V90H178L184 164Z")+P("M152 90V164M146 168h6","d")+R(146,62,16,8,3)
  +wheel(100,212,28,17,7)+wheel(270,212,28,17,7)
  +P("M60 206A40 40 0 0 1 140 206H134A34 34 0 0 0 66 206Z")+P("M230 206A40 40 0 0 1 310 206H304A34 34 0 0 0 236 206Z")},
-{id:"brannbil",n:"Brannbil",s:
- R(30,192,340,18,4)+P("M120 198V140H350Q358 140 358 148V198Z")
- +R(130,148,52,42,3)+R(190,148,52,42,3)+R(250,148,52,42,3)+R(310,148,40,42,3)+hlines(132,156,48,28,7)+hlines(192,156,48,28,7)+hlines(252,156,48,28,7)+hlines(312,156,36,28,7)
- +R(350,194,20,10,3)+R(270,128,72,14,4)+R(288,112,34,18,4)
- +cyl(298,132,268,108,10)+ladder(305,118,74,42,18,13)+ladder(150,67,74,42,12,10)+C(305,118,5,"d")
- +R(44,30,32,24,3)+P("M48 38H72M48 46H72","d")
- +P("M22 200V120Q22 110 32 110H118V200Z")+R(30,120,36,30,2)+R(74,120,36,30,2)+P("M28 156H70V196M74 156H114V196M60 166h6M104 166h6","d")
- +R(38,100,54,10,4)+P("M56 100V110M74 100V110","d")+R(12,160,12,30,3)+hlines(14,166,8,18,6)+R(10,192,26,12,3)+R(12,148,10,8,2)+P("M24 124L12 120V138H18","d")
- +wheel(72,222,24,15,6)+wheel(270,222,24,15,6)+wheel(322,222,24,15,6)
- +P("M44 212A30 30 0 0 1 100 212M242 212A30 30 0 0 1 298 212M294 212A30 30 0 0 1 350 212","d")},
+{id:"brannbil2",n:"Brannbil",s:
+ R(20,206,346,14,4)
+ +R(150,128,200,84,5)+P("M150 124H354M160 124V128M200 124V128M240 124V128M280 124V128M320 124V128M350 124V128","d")
+ +R(160,140,56,52,4)+C(173,154,5)+C(188,154,5)+C(203,154,5)+C(173,170,5)+C(188,170,5)+C(203,170,5)+R(166,180,44,8,2)
+ +R(224,140,56,52,4)+hlines(228,148,48,36,6)+R(288,140,54,52,4)+hlines(292,148,46,36,6)
+ +R(340,204,26,12,3)
+ +R(258,106,74,24,6)+cyl(292,126,250,90,10)+lattice(300,104,98,42,20,16)+C(300,104,12)+C(300,104,5,"d")
+ +R(58,20,50,38,4)+P("M60 22L83 56M83 22L60 56M83 22L106 56M106 22L83 56M83 22V56","d")
+ +P("M86 214V108Q86 100 96 99L150 96V214Z")+R(96,112,22,36,5)+R(124,110,22,38,5)+P("M120 154V206M92 154H148M106 166h8M134 166h8","d")
+ +P("M20 214V124Q20 108 38 106L88 102V214Z")+P("M28 146V124Q28 116 37 115L80 112V146Z")+P("M54 113V146","d")
+ +R(36,94,14,12,5)+R(66,92,14,12,5)
+ +E(40,166,10,12)+E(68,166,10,12)+C(42,169,5)+C(70,169,5)+C(43.5,166,1.5,"d")+C(71.5,166,1.5,"d")
+ +R(34,180,40,12,5)+vlines(40,182,28,8,7)+P("M36 198Q54 210 72 198","d")
+ +C(27,192,5)+C(81,192,5)+R(14,204,24,12,4)
+ +wheel(118,224,26,16,6)+wheel(272,224,26,16,6)+wheel(328,224,26,16,6)
+ +P("M86 214A34 34 0 0 1 150 214M240 214A34 34 0 0 1 304 214M296 214A34 34 0 0 1 360 214","d")},
 {id:"politi",n:"Politibil",s:
  P("M30 206V180Q30 166 46 162L98 154L132 122Q138 116 148 116H300Q316 116 326 132L344 160Q360 164 362 180V206Z")
  +P("M106 156L136 126H196V156Z")+P("M206 156V126H290Q300 126 306 136L318 156Z")
@@ -305,7 +312,39 @@ const M=[
  +P("M200 160V204M262 160V204M246 166h8M104 158L98 168","d")
  +R(32,168,14,9,3)+R(346,166,12,10,2)+R(22,198,32,10,4)+R(338,198,30,10,4)
  +P("M58 206A34 34 0 0 1 126 206M262 206A34 34 0 0 1 330 206","d")
- +wheel(92,210,26,16,6)+wheel(296,210,26,16,6)}
+ +wheel(92,210,26,16,6)+wheel(296,210,26,16,6)},
+{id:"personlofter",n:"Personløfter",s:
+ R(80,196,170,18,5)+P("M80 205H250","d")
+ +P("M66 196V160Q66 146 80 146H150L160 196Z")+vlines(78,156,26,24,5)+R(118,166,22,14,3)+P("M122 172h14","d")
+ +cyl(160,186,190,140,8)+beam(140,178,206,134,12)+beam(146,160,212,118,10)+C(140,178,3,"d")+C(146,160,3,"d")
+ +R(200,106,26,38,4)+cyl(232,128,270,98,8)+beam(222,122,292,80,16)+beam(288,82,332,56,11)+C(222,122,4,"d")
+ +beam(330,56,344,86,8)+R(332,84,48,34,3)+P("M332 98H380M344 84V118M356 84V118M368 84V118","d")+R(334,104,44,14,2)
+ +wheel(110,218,22,14,5)+wheel(222,218,22,14,5)},
+{id:"knuser",n:"Knuser",s:
+ R(286,104,8,28,3)+P("M160 112H310M172 112V122M196 112V122M220 112V122M244 112V122M268 112V122M300 112V122","d")
+ +beam(296,196,388,146,14)+P("M310 189L322 182M330 178L342 171M350 167L362 160M370 156L380 151","d")+C(388,146,7)+P("M340 172L336 206","d")
+ +R(50,190,280,16,3)+P("M50 198H330","d")
+ +R(228,128,82,62,6)+vlines(240,140,40,30,5)+P("M290 140h12M290 152h12","d")
+ +R(158,118,72,72,6)+C(194,154,26)+radial(194,154,9,26,30)+C(194,154,9)
+ +R(48,158,112,32,3)+vlines(58,164,92,20,8)
+ +P("M28 116L60 98H170L182 116L162 160H48Z")+P("M40 116H174M60 98L48 158M170 98L162 158","d")
+ +P("M166 206V160M176 206V160M166 172H176M166 184H176M166 196H176","d")
+ +R(110,204,170,32,16)+ticks(124,268,204,4,8)+ticks(124,268,232,4,8)+C(126,220,11)+C(264,220,11)+radial(264,220,4,11,30)+C(152,222,6)+C(178,222,6)+C(204,222,6)+C(230,222,6)},
+{id:"lagertruck",n:"Lagertruck",s:
+ R(170,214,118,12,3)+C(274,228,9)+C(274,228,3.5,"d")
+ +R(186,36,10,186,2)+R(198,36,10,186,2)+P("M186 60H208M186 110H208M186 160H208M186 200H208","d")+P("M203 40V150","d")
+ +R(212,118,12,46,2)+P("M212 156H306V163H212Z")+P("M212 126H306V133H212Z")+P("M224 128v30","d")
+ +R(84,88,96,9,3)+R(86,96,8,72,2)+R(168,96,8,72,2)
+ +P("M78 228V174Q78 164 88 164H182V228Z")+P("M90 186H170V218H90Z","d")+P("M104 164V138Q104 130 112 130H126V164Z")+P("M142 164V146H160","d")+R(150,138,14,8,3)
+ +wheel(118,226,14,8,3)},
+{id:"anleggsdumper",n:"Anleggsdumper",s:
+ P("M30 112H250L262 102H342L338 112L262 120L246 182H80L34 128Z")+P("M36 122H250M80 112L96 182M130 112L140 182M180 112L186 182M220 112L224 182M262 110H338","d")
+ +R(80,180,262,16,4)
+ +P("M268 178V126H322L332 178Z")+P("M276 168V134H314L322 168Z")+P("M298 134V168","d")
+ +R(332,140,22,52,4)+hlines(336,148,14,36,6)+R(326,192,34,10,3)
+ +P("M340 204L358 148M350 204L368 148M343 194H353M347 182H357M351 170H361M355 158H365","d")
+ +wheel(120,206,36,22,9)+wheel(300,206,36,22,9)
+ +P("M256 196A48 48 0 0 1 344 196H338A42 42 0 0 0 262 196Z")}
 ];
 
 /* ---------- tilstand ---------- */
