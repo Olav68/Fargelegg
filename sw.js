@@ -1,5 +1,5 @@
 // Offline-støtte: bytt versjonsnummer når du oppdaterer appen, så hentes ny versjon.
-const CACHE = "fargelegg-v1";
+const CACHE = "fargelegg-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {

@@ -1,6 +1,6 @@
 {
-  "name": "Fargelegg anleggsmaskiner",
-  "short_name": "Fargelegg",
+  "name": "Ola’s tegnebok",
+  "short_name": "Tegnebok",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

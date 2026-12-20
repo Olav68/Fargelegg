@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Fargelegg">
+<meta name="apple-mobile-web-app-title" content="Tegnebok">
 <meta name="theme-color" content="#ffc21a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<title>Fargelegg anleggsmaskiner</title>
-<meta name="claude:search" content="En fargeleggingsapp for små barn med detaljerte strektegninger av anleggsmaskiner: gravemaskin, hjullaster, dumper, bulldoser, betongbil, veivals, traktorgraver, veihøvel, minigraver, mobilkran, teleskoplaster, brannbil med stige og politibil. Barnet kan trykke på en del for å fylle den med farge, tegne fritt med fargestift, eller bruke en magisk tusj som holder seg innenfor delen der streken startet. Store fargeklatter, lyder, angre og feiring når bildet er ferdig. Ligner en digital fargeleggingsbok med realistiske maskintegninger.">
+<title>Ola’s tegnebok</title>
+<meta name="claude:search" content="En fargeleggingsapp for små barn med detaljerte strektegninger av anleggsmaskiner: gravemaskin, hjullaster, dumper, bulldoser, betongbil, veivals, traktorgraver, veihøvel, minigraver, mobilkran, teleskoplaster, brannbil med stige og politibil. Barnet kan trykke på en del for å fylle den med farge, tegne fritt med fargestift, eller bruke en magisk tusj som holder seg innenfor delen der streken startet. Forsiden er et bibliotek med alle tegningene som store kort. Store fargeklatter, lyder, angre og feiring når bildet er ferdig. Ligner en digital fargeleggingsbok med realistiske maskintegninger.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -30,10 +30,18 @@ button:focus-visible{outline:4px solid #1565ff;outline-offset:3px}
 <style>
 #app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 .top{display:flex;gap:8px;align-items:center}
-#thumbs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;flex:1;padding:4px}
-#thumbs button{flex:none;width:84px;height:66px;border-radius:14px;background:#fff;padding:2px;scroll-snap-align:start;border:4px solid transparent}
-#thumbs button[aria-pressed=true]{border-color:var(--ink)}
-#thumbs svg{width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+#lib{height:100dvh;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.libhead{display:flex;align-items:center;gap:14px;margin:4px 4px 16px}
+.libhead h1{margin:0;font:800 clamp(30px,6vw,48px)/1.05 "Baloo 2",system-ui,sans-serif}
+.stripe{flex:1;height:14px;border-radius:7px;background:repeating-linear-gradient(-45deg,#1d1d1d 0 12px,transparent 12px 24px);opacity:.85}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px;max-width:1240px;margin:0 auto}
+#thumbs button{background:#fff;border-radius:20px;padding:6px 6px 0;box-shadow:0 6px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:stretch}
+#thumbs button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+#thumbs svg{width:100%;aspect-ratio:4/3;display:block;border-radius:14px}
+#thumbs b{font:700 21px/1.2 Kalam,"Comic Sans MS",cursive;color:#1d1d1d;padding:2px 0 10px;text-align:center}
+.grow{flex:1}
+.home{background:#fff}
 .tool{width:56px;height:56px;border-radius:50%;background:var(--panel);display:grid;place-items:center;flex:none;position:relative;overflow:hidden}
 .tool[aria-pressed=true]{background:var(--ink)}
 .tool[aria-pressed=true] svg{stroke:var(--bg)}
@@ -64,17 +72,22 @@ svg .gb path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1
 @keyframes fall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(110vh) rotate(720deg);opacity:.6}}
 .bounce{animation:bnc .5s ease 3}
 @keyframes bnc{50%{transform:translateY(-10px) scale(1.02)}}
-@media (max-width:560px){.tool{width:48px;height:48px}.tool svg{width:26px;height:26px}.sep{display:none}#thumbs button{width:72px;height:56px}}
+@media (max-width:560px){.tool{width:48px;height:48px}.tool svg{width:26px;height:26px}.sep{display:none}}
 @media (orientation:landscape) and (min-width:700px){
  #app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
  .top{grid-column:1/-1}
- #pal{flex-direction:column;flex-wrap:wrap;max-height:100%;overflow-y:auto}
- #pal button{width:clamp(40px,8vh,60px)}
+ #pal{display:grid;grid-template-columns:repeat(2,auto);align-content:center;gap:10px;padding:12px;max-height:100%;overflow-y:auto}
+ #pal button{width:clamp(38px,10vh,56px)}
 }
 </style>
-<div id="app">
+<main id="lib">
+ <header class="libhead"><h1>Ola’s tegnebok</h1><span class="stripe"></span></header>
+ <div id="thumbs" aria-label="Velg tegning"></div>
+</main>
+<div id="app" hidden>
  <div class="top">
-  <div id="thumbs" aria-label="Velg maskin"></div>
+  <button class="tool home" id="home" aria-label="Tilbake til biblioteket"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></button>
+  <span class="grow"></span>
   <button class="tool" id="mFill" aria-label="Fyll farge" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-7 7z"/><path d="M19 15c1 1.5 2 2.6 2 3.8a2 2 0 0 1-4 0c0-1.2 1-2.3 2-3.8z"/><path d="M3 21h11"/></svg></button>
   <button class="tool" id="mBrush" aria-label="Fargestift" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l2-6L16 4l4 4L10 18z"/><path d="M14 6l4 4"/><path d="M4 20l6-2"/></svg></button>
   <button class="tool" id="mClip" aria-label="Magisk tusj – holder seg innenfor strekene" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4" stroke-dasharray="3 2.5"/><path d="M8 17l1.5-4.5L15 7l2 2-5.5 5.5z"/></svg></button>
@@ -280,7 +293,7 @@ function paint(svg,m,pre){
  });
 }
 function thumbs(){
- $("thumbs").innerHTML=M.map((m,i)=>`<button aria-label="${m.n}" aria-pressed="${i===st.m}" data-i="${i}"><svg viewBox="0 0 400 300"><g class="gf">${BG+m.s}</g><g class="gb"></g></svg></button>`).join("");
+ $("thumbs").innerHTML=M.map((m,i)=>`<button aria-label="${m.n}" data-i="${i}"><svg viewBox="0 0 400 300"><g class="gf">${BG+m.s}</g><g class="gb"></g></svg><b>${m.n}</b></button>`).join("");
  $("thumbs").querySelectorAll("svg").forEach((s,i)=>paint(s,M[i],"t"+i));
 }
 function show(){
@@ -289,7 +302,6 @@ function show(){
  pic.setAttribute("aria-label",m.n);
  pic.querySelectorAll(".gf .f").forEach((e,i)=>e.dataset.i=i);
  paint(pic,m,"p");
- $("thumbs").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i===st.m));
 }
 function pal(){$("pal").innerHTML=COL.map((c,i)=>`<button style="background:${c}" aria-label="Farge ${i+1}" aria-pressed="${i===st.c}" data-i="${i}"></button>`).join("")}
 function setMode(md){
@@ -354,13 +366,22 @@ function endStroke(e){
 }
 ["pointerup","pointercancel"].forEach(x=>pic.addEventListener(x,endStroke));
 /* ---------- knapper ---------- */
-$("thumbs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.m=+b.dataset.i;show();beep(392);save()});
+$("thumbs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.m=+b.dataset.i;save();beep(392);fromLib=true;location.hash=M[st.m].id});
+let fromLib=false;
+function route(){
+ const i=M.findIndex(m=>m.id===location.hash.slice(1));
+ if(i>=0){st.m=i;$("lib").hidden=true;$("app").hidden=false;show()}
+ else{$("app").hidden=true;$("lib").hidden=false;fromLib=false}
+}
+$("home").addEventListener("click",()=>{beep(330);if(fromLib)history.back();else location.hash=""});
+addEventListener("hashchange",route);
 $("pal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.c=+b.dataset.i;pal();beep(TONE[st.c],0,.12);save()});
 $("mFill").addEventListener("click",()=>{setMode("fill");beep(440);save()});
 $("mBrush").addEventListener("click",()=>{setMode("brush");beep(523);save()});
 $("mClip").addEventListener("click",()=>{setMode("clip");beep(587);save()});
 $("undo").addEventListener("click",()=>{
- const u=undo.pop();if(!u){beep(200);return}
+ let u=null;for(let k=undo.length-1;k>=0;k--)if(undo[k].id===M[st.m].id){u=undo.splice(k,1)[0];break}
+ if(!u){beep(200);return}
  if(u.t==="f"){const f=fills(u.id);if(u.old)f[u.i]=u.old;else delete f[u.i]}
  else (st.b[u.id]||[]).pop();
  const mi=M.findIndex(m=>m.id===u.id);if(mi!==st.m)st.m=mi;
@@ -377,7 +398,7 @@ $("snd").addEventListener("click",()=>{st.snd=!st.snd;sndIcon();save();beep(523)
 document.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("gesturestart",e=>e.preventDefault());
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-thumbs();pal();show();sndIcon();setMode(["brush","clip"].includes(st.mode)?st.mode:"fill");
+thumbs();pal();sndIcon();setMode(["brush","clip"].includes(st.mode)?st.mode:"fill");route();
 }
 </script>
 </body>

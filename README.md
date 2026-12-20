@@ -1,6 +1,6 @@
-# Fargelegg anleggsmaskiner
+# Ola’s tegnebok
 
-Fargeleggingsapp for små barn med anleggsmaskiner. Tre verktøy: fyll, fargestift og magisk tusj (holder seg innenfor delen der streken starter).
+Fargeleggingsapp for små barn med anleggsmaskiner. Forsiden er et bibliotek med alle tegningene; hjem-knappen på tegneflaten går tilbake dit. Tre verktøy: fyll, fargestift og magisk tusj (holder seg innenfor delen der streken starter).
 
 ## Publisering med GitHub Pages
 1. Legg filene i roten av repoet og push til `main`.
