@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Ola’s tegnebok</title>
-<meta name="claude:search" content="En fargeleggingsapp for små barn med detaljerte strektegninger av anleggsmaskiner: gravemaskin, hjullaster, dumper, bulldoser, betongbil, veivals, traktorgraver, veihøvel, minigraver, mobilkran, teleskoplaster, brannbil med stige og politibil. Barnet kan trykke på en del for å fylle den med farge, tegne fritt med fargestift, eller bruke en magisk tusj som holder seg innenfor delen der streken startet. Forsiden er et bibliotek med alle tegningene som store kort. Store fargeklatter, lyder, angre og feiring når bildet er ferdig. Ligner en digital fargeleggingsbok med realistiske maskintegninger.">
+<meta name="claude:search" content="En fargeleggingsapp for små barn med detaljerte strektegninger av anleggsmaskiner: gravemaskin, hjullaster, dumper, bulldoser, betongbil, veivals, traktorgraver, veihøvel, minigraver, mobilkran, teleskoplaster, brannbil med stige og politibil. Barnet kan trykke på en del for å fylle den med farge, tegne fritt med fargestift, eller bruke en magisk tusj som holder seg innenfor delen der streken startet. Forsiden er et bibliotek med alle tegningene som store kort, også egne opplastede strektegninger med flomfylling. Store fargeklatter, lyder, angre og feiring når bildet er ferdig. Ligner en digital fargeleggingsbok med realistiske maskintegninger.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -41,12 +41,39 @@ button:focus-visible{outline:4px solid #1565ff;outline-offset:3px}
 #thumbs svg{width:100%;aspect-ratio:4/3;display:block;border-radius:14px}
 #thumbs b{font:700 21px/1.2 Kalam,"Comic Sans MS",cursive;color:#1d1d1d;padding:2px 0 10px;text-align:center}
 .grow{flex:1}
+.ithumb{position:relative;display:block;aspect-ratio:4/3;background:#fff;border-radius:14px;overflow:hidden}
+.ithumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ithumb .il{mix-blend-mode:multiply}
+.lockbtn{width:44px;height:44px;opacity:.75}
+.lockbtn svg{width:22px;height:22px}
+#ipage{position:absolute;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.18);touch-action:none;cursor:crosshair}
+#ipage canvas,#ipage img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#line{mix-blend-mode:multiply;pointer-events:none;-webkit-user-drag:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.card{background:#fff;color:#1d1d1d;border-radius:20px;padding:18px;width:min(520px,100%);max-height:100%;overflow:auto;font:500 16px/1.45 system-ui,sans-serif}
+.card h2{margin:0;font:800 26px/1.1 "Baloo 2",system-ui,sans-serif}
+.card h3{margin:18px 0 4px;font:800 19px "Baloo 2",system-ui,sans-serif}
+.ah{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.card label{display:block;margin:10px 0;font-weight:600}
+.card input{user-select:text;-webkit-user-select:text}
+.card input:not([type=range]):not([type=file]){display:block;width:100%;font:16px system-ui,sans-serif;padding:10px;border:2px solid #1d1d1d;border-radius:10px;margin-top:4px;background:#fff;color:#1d1d1d}
+.card input[type=range],.card input[type=file]{display:block;width:100%;margin-top:6px;font-size:16px}
+.pri{background:#1d1d1d;color:#fff;border-radius:12px;padding:10px 20px;min-height:44px}
+.pri:disabled{opacity:.35}
+.lnk{background:none;text-decoration:underline;padding:8px 0;min-height:44px;color:#1d1d1d}
+.x{font-size:32px;line-height:1;background:none;width:44px;height:44px;color:#1d1d1d}
+.msg{min-height:1.4em;margin:6px 0}.msg.err{color:#c62828}
+#uPrev{width:100%;border:2px solid #ddd;border-radius:10px;margin:6px 0;background:#fff}
+#uList{list-style:none;padding:0;margin:0}
+#uList li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee}
+.row{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
 .home{background:#fff}
 .tool{width:56px;height:56px;border-radius:50%;background:var(--panel);display:grid;place-items:center;flex:none;position:relative;overflow:hidden}
 .tool[aria-pressed=true]{background:var(--ink)}
 .tool[aria-pressed=true] svg{stroke:var(--bg)}
 .tool svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;position:relative}
 .sep{width:4px;height:40px;border-radius:2px;background:var(--ink);opacity:.25;flex:none}
+#clear{touch-action:none;-webkit-touch-callout:none}
 #clear::before{content:"";position:absolute;inset:0;background:#e53935;transform:scaleY(0);transform-origin:bottom}
 #clear.hold::before{transform:scaleY(1);transition:transform 1s linear}
 .stage{position:relative;min-height:0}
@@ -81,7 +108,7 @@ svg .gb path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1
 }
 </style>
 <main id="lib">
- <header class="libhead"><h1>Ola’s tegnebok</h1><span class="stripe"></span></header>
+ <header class="libhead"><h1>Ola’s tegnebok</h1><span class="stripe"></span><button class="tool lockbtn" id="lock" aria-label="Voksenmeny: last opp tegninger" hidden><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></header>
  <div id="thumbs" aria-label="Velg tegning"></div>
 </main>
 <div id="app" hidden>
@@ -98,10 +125,36 @@ svg .gb path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1
  </div>
  <div class="stage">
   <svg id="pic" class="fill" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img"><g class="gf"></g><g class="gb"></g></svg>
+  <div id="ipage" hidden><canvas id="paint"></canvas><img id="line" alt=""></div>
   <div id="party"></div>
  </div>
  <div id="pal" aria-label="Farger"></div>
 </div>
+<div id="adm" class="ov" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="admT">
+ <div class="ah"><h2 id="admT">Voksenmeny</h2><button class="x" id="admX" aria-label="Lukk">×</button></div>
+ <section id="aSetup" hidden>
+  <p>Første gang på denne enheten: velg en PIN og lim inn en GitHub-nøkkel (fine-grained token med <b>Contents: Read and write</b> på repoet Fargelegg). Nøkkelen lagres kryptert med PIN-en, bare på denne enheten.</p>
+  <label>PIN (4–8 sifre)<input id="sPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+  <label>Gjenta PIN<input id="sPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+  <label>GitHub-nøkkel<input id="sTok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  <button class="pri" id="sSave">Lagre</button><p class="msg" id="sMsg"></p>
+ </section>
+ <section id="aPin" hidden>
+  <label>PIN<input id="pPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+  <button class="pri" id="pGo">Lås opp</button><p class="msg" id="pMsg"></p>
+  <button class="lnk" id="pReset">Glemt PIN? Sett opp på nytt</button>
+ </section>
+ <section id="aMain" hidden>
+  <h3>Last opp tegning</h3>
+  <label>Bilde (PNG, JPG eller SVG)<input id="uFile" type="file" accept="image/*,.svg"></label>
+  <label>Navn<input id="uName" maxlength="40" placeholder="F.eks. Traktor" autocomplete="off"></label>
+  <label>Strekterskel (mer eller mindre svart)<input id="uThr" type="range" min="60" max="235" value="170"></label>
+  <canvas id="uPrev" hidden></canvas>
+  <button class="pri" id="uGo" disabled>Last opp</button><p class="msg" id="uMsg"></p>
+  <h3>Opplastede tegninger</h3><ul id="uList"></ul>
+  <div class="row"><button class="lnk" id="aLock">Lås</button><button class="lnk" id="aForget">Fjern nøkkelen fra denne enheten</button></div>
+ </section>
+</div></div>
 <script>
 {
 /* ---------- tegnehjelpere (f = fargbart felt, d = detaljstrek) ---------- */
@@ -295,6 +348,7 @@ function paint(svg,m,pre){
 function thumbs(){
  $("thumbs").innerHTML=M.map((m,i)=>`<button aria-label="${m.n}" data-i="${i}"><svg viewBox="0 0 400 300"><g class="gf">${BG+m.s}</g><g class="gb"></g></svg><b>${m.n}</b></button>`).join("");
  $("thumbs").querySelectorAll("svg").forEach((s,i)=>paint(s,M[i],"t"+i));
+ $("thumbs").insertAdjacentHTML("beforeend",upCards());upThumbs();
 }
 function show(){
  const m=M[st.m];
@@ -366,12 +420,14 @@ function endStroke(e){
 }
 ["pointerup","pointercancel"].forEach(x=>pic.addEventListener(x,endStroke));
 /* ---------- knapper ---------- */
-$("thumbs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.m=+b.dataset.i;save();beep(392);fromLib=true;location.hash=M[st.m].id});
+$("thumbs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;beep(392);fromLib=true;if(b.dataset.u){location.hash="u-"+b.dataset.u;return}st.m=+b.dataset.i;save();location.hash=M[st.m].id});
 let fromLib=false;
 function route(){
- const i=M.findIndex(m=>m.id===location.hash.slice(1));
- if(i>=0){st.m=i;$("lib").hidden=true;$("app").hidden=false;show()}
- else{$("app").hidden=true;$("lib").hidden=false;fromLib=false}
+ const h=location.hash.slice(1);
+ if(h.startsWith("u-")){const u=UP.find(x=>x.id===h.slice(2));if(u){openImg(u);return}if(!upLoaded)return}
+ const i=M.findIndex(m=>m.id===h);
+ if(i>=0){leaveImg();st.m=i;$("lib").hidden=true;$("app").hidden=false;show();return}
+ leaveImg().then(upThumbs);$("app").hidden=true;$("lib").hidden=false;fromLib=false;
 }
 $("home").addEventListener("click",()=>{beep(330);if(fromLib)history.back();else location.hash=""});
 addEventListener("hashchange",route);
@@ -380,6 +436,7 @@ $("mFill").addEventListener("click",()=>{setMode("fill");beep(440);save()});
 $("mBrush").addEventListener("click",()=>{setMode("brush");beep(523);save()});
 $("mClip").addEventListener("click",()=>{setMode("clip");beep(587);save()});
 $("undo").addEventListener("click",()=>{
+ if(IMG){imgUndo();return}
  let u=null;for(let k=undo.length-1;k>=0;k--)if(undo[k].id===M[st.m].id){u=undo.splice(k,1)[0];break}
  if(!u){beep(200);return}
  if(u.t==="f"){const f=fills(u.id);if(u.old)f[u.i]=u.old;else delete f[u.i]}
@@ -388,17 +445,251 @@ $("undo").addEventListener("click",()=>{
  show();refreshThumb();beep(330);save();
 });
 let ht;const clr=$("clear");
-const stopHold=()=>{clearTimeout(ht);clr.classList.remove("hold")};
-clr.addEventListener("pointerdown",e=>{e.preventDefault();clr.classList.add("hold");ht=setTimeout(()=>{
+const stopHold=()=>{clearTimeout(ht);hid=null;clr.classList.remove("hold")};
+let hid=null;
+clr.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
+clr.addEventListener("pointerdown",e=>{e.preventDefault();if(hid!==null)return;hid=e.pointerId;try{clr.setPointerCapture(hid)}catch(_){}clr.classList.add("hold");clearTimeout(ht);ht=setTimeout(()=>{
+ if(IMG){imgClear();stopHold();beep(600,0,.1);beep(400,.12,.15);return}
  const m=M[st.m];st.f[m.id]={};st.b[m.id]=[];delete partied[m.id];
  for(let i=undo.length-1;i>=0;i--)if(undo[i].id===m.id)undo.splice(i,1);
  show();refreshThumb();save();stopHold();beep(600,0,.1);beep(400,.12,.15)},1000)});
-["pointerup","pointerleave","pointercancel"].forEach(x=>clr.addEventListener(x,stopHold));
+["pointerup","pointercancel","lostpointercapture"].forEach(x=>clr.addEventListener(x,e=>{if(e.pointerId===hid)stopHold()}));
 $("snd").addEventListener("click",()=>{st.snd=!st.snd;sndIcon();save();beep(523)});
-document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea"))e.preventDefault()});
 document.addEventListener("gesturestart",e=>e.preventDefault());
+/* ================= Opplastede tegninger (bilder med ekte flomfylling) ================= */
+const OWNER="Olav68",REPO="Fargelegg",BRANCH="main",AKEY="tegnebok-admin";
+let UP=[],PENDING=[],upLoaded=false,IMG=null,saveT=null;
+const pendingSrc={};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const okItem=u=>u&&typeof u.id==="string"&&/^[a-z0-9-]{1,80}$/.test(u.id)&&typeof u.file==="string"&&/^[a-z0-9-]{1,80}\.png$/.test(u.file)&&typeof u.n==="string"&&u.n.length<=60;
+const srcOf=u=>pendingSrc[u.id]||("tegninger/"+u.file);
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open("tegnebok",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=(m,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction("kv",m),q=f(t.objectStore("kv"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+ return{get:k=>tx("readonly",s=>s.get(k)).catch(()=>null),put:(k,v)=>tx("readwrite",s=>s.put(v,k)).catch(()=>{}),del:k=>tx("readwrite",s=>s.delete(k)).catch(()=>{})}})();
+
+async function loadUploads(){
+ try{const r=await fetch("tegninger/index.json?v="+Date.now(),{cache:"no-store"});
+  if(r.ok){const j=await r.json();UP=(Array.isArray(j.items)?j.items:[]).filter(okItem)}}catch(e){}
+ for(const p of PENDING)if(!UP.find(u=>u.id===p.id))UP.push(p);
+ upLoaded=true;thumbs();
+ if(location.hash.startsWith("#u-"))route();
+}
+function upCards(){
+ return UP.map(u=>`<button aria-label="${esc(u.n)}" data-u="${esc(u.id)}"><span class="ithumb"><img class="ip" alt="" hidden><img class="il" alt="" src="${esc(srcOf(u))}"></span><b>${esc(u.n)}</b></button>`).join("");
+}
+function upThumbs(){
+ document.querySelectorAll("#thumbs [data-u]").forEach(b=>{
+  idb.get("p:"+b.dataset.u).then(bl=>{const im=b.querySelector(".ip");if(bl&&im){if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(bl);im.hidden=false}});
+ });
+}
+
+/* ---- tegneflate for bilder ---- */
+const ip=$("ipage"),lineImg=$("line"),pcv=$("paint");
+function fitI(){
+ if(!IMG)return;const r=document.querySelector(".stage").getBoundingClientRect();
+ const s=Math.min(r.width/IMG.W,r.height/IMG.H),w=IMG.W*s,h=IMG.H*s;
+ Object.assign(ip.style,{width:w+"px",height:h+"px",left:(r.width-w)/2+"px",top:(r.height-h)/2+"px"});
+}
+const stageRO=new ResizeObserver(fitI);stageRO.observe(document.querySelector(".stage"));
+async function openImg(u){
+ $("lib").hidden=true;$("app").hidden=false;pic.style.display="none";ip.hidden=false;
+ IMG=null;lineImg.src=srcOf(u);
+ try{await lineImg.decode()}catch(e){ip.hidden=true;location.hash="";return}
+ const W=lineImg.naturalWidth,H=lineImg.naturalHeight,N=W*H;
+ const t=document.createElement("canvas");t.width=W;t.height=H;
+ const tc=t.getContext("2d",{willReadFrequently:true});tc.fillStyle="#fff";tc.fillRect(0,0,W,H);tc.drawImage(lineImg,0,0);
+ const d=tc.getImageData(0,0,W,H).data,lab=new Int32Array(N);
+ for(let i=0,j=0;i<N;i++,j+=4)lab[i]=(d[j]*.3+d[j+1]*.59+d[j+2]*.11)<128?-1:0;
+ /* merk hvert sammenhengende hvitt område (flomfylling på strekene) */
+ const stack=new Int32Array(N);let L=0;
+ for(let i=0;i<N;i++){
+  if(lab[i]!==0)continue;L++;let sp=0;stack[sp++]=i;lab[i]=L;
+  while(sp){const p=stack[--sp],x=p%W;
+   if(x>0&&lab[p-1]===0){lab[p-1]=L;stack[sp++]=p-1}
+   if(x<W-1&&lab[p+1]===0){lab[p+1]=L;stack[sp++]=p+1}
+   if(p>=W&&lab[p-W]===0){lab[p-W]=L;stack[sp++]=p-W}
+   if(p<N-W&&lab[p+W]===0){lab[p+W]=L;stack[sp++]=p+W}}
+ }
+ pcv.width=W;pcv.height=H;const ctx=pcv.getContext("2d",{willReadFrequently:true});
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+ const tmp=document.createElement("canvas");tmp.width=W;tmp.height=H;
+ const mask=document.createElement("canvas");mask.width=W;mask.height=H;
+ IMG={u,W,H,lab,ctx,tmp,tctx:tmp.getContext("2d"),mask,maskL:0,undo:[]};
+ const bl=await idb.get("p:"+u.id);
+ if(bl&&IMG&&IMG.u===u){try{const bm=await createImageBitmap(bl);ctx.drawImage(bm,0,0,W,H)}catch(e){}}
+ fitI();
+}
+function saveImg(){
+ clearTimeout(saveT);saveT=null;if(!IMG)return Promise.resolve();
+ const id=IMG.u.id,cv=pcv;
+ return new Promise(res=>cv.toBlob(b=>{if(b)idb.put("p:"+id,b).then(res);else res()},"image/png"));
+}
+const saveImgSoon=()=>{clearTimeout(saveT);saveT=setTimeout(saveImg,600)};
+function leaveImg(){
+ if(!IMG)return Promise.resolve();
+ const p=saveT?saveImg():Promise.resolve();IMG=null;ip.hidden=true;pic.style.display="";return p;
+}
+function labelAt(x,y){
+ x|=0;y|=0;const{W,H,lab}=IMG;
+ for(let r=0;r<=10;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+  if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;
+  const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const l=lab[yy*W+xx];if(l>0)return l}
+ return 0;
+}
+const hex=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+function pushUndo(){IMG.undo.push(IMG.ctx.getImageData(0,0,IMG.W,IMG.H));if(IMG.undo.length>8)IMG.undo.shift()}
+function floodL(L,c){
+ const{W,H,lab,ctx}=IMG,im=ctx.getImageData(0,0,W,H),d=im.data,[r,g,b]=hex(c);
+ for(let i=0,N=W*H;i<N;i++)if(lab[i]===L){const j=i*4;d[j]=r;d[j+1]=g;d[j+2]=b;d[j+3]=255}
+ ctx.putImageData(im,0,0);
+}
+function buildMask(L){
+ if(IMG.maskL===L)return;const{W,H,lab,mask}=IMG,mc=mask.getContext("2d"),id=mc.createImageData(W,H),d=id.data;
+ for(let i=0,N=W*H;i<N;i++)if(lab[i]===L)d[i*4+3]=255;
+ mc.putImageData(id,0,0);IMG.maskL=L;
+}
+let ipid=null,ist=null;
+const ipt=e=>{const r=pcv.getBoundingClientRect();return[(e.clientX-r.left)*IMG.W/r.width,(e.clientY-r.top)*IMG.H/r.height]};
+function seg(x0,y0,x1,y1){
+ const s=ist;
+ if(!s.clip){const c=IMG.ctx;c.strokeStyle=s.c;c.lineWidth=s.w;c.lineCap="round";c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();return}
+ const p=s.w,bx=Math.max(0,Math.floor(Math.min(x0,x1)-p)),by=Math.max(0,Math.floor(Math.min(y0,y1)-p));
+ const bw=Math.min(IMG.W,Math.ceil(Math.max(x0,x1)+p))-bx,bh=Math.min(IMG.H,Math.ceil(Math.max(y0,y1)+p))-by;
+ if(bw<=0||bh<=0)return;
+ const t=IMG.tctx;t.globalCompositeOperation="source-over";t.clearRect(bx,by,bw,bh);
+ t.strokeStyle=s.c;t.lineWidth=s.w;t.lineCap="round";t.beginPath();t.moveTo(x0,y0);t.lineTo(x1,y1);t.stroke();
+ t.globalCompositeOperation="destination-in";t.drawImage(IMG.mask,bx,by,bw,bh,bx,by,bw,bh);t.globalCompositeOperation="source-over";
+ IMG.ctx.drawImage(IMG.tmp,bx,by,bw,bh,bx,by,bw,bh);
+}
+ip.addEventListener("pointerdown",e=>{
+ if(!IMG)return;e.preventDefault();const[x,y]=ipt(e),c=COL[st.c];
+ if(st.mode==="fill"){const L=labelAt(x,y);if(!L)return;pushUndo();floodL(L,c);beep(TONE[st.c]);saveImgSoon();return}
+ if(ipid!==null)return;
+ const clip=st.mode==="clip",w=(clip?.045:.03)*Math.max(IMG.W,IMG.H)*.75;
+ if(clip){const L=labelAt(x,y);if(!L)return;buildMask(L)}
+ ipid=e.pointerId;try{ip.setPointerCapture(ipid)}catch(_){}
+ pushUndo();ist={x,y,c,w,clip};seg(x,y,x+.01,y);beep(TONE[st.c],0,.1);
+});
+ip.addEventListener("pointermove",e=>{if(e.pointerId!==ipid||!ist||!IMG)return;const[x,y]=ipt(e);seg(ist.x,ist.y,x,y);ist.x=x;ist.y=y});
+const ipEnd=e=>{if(e.pointerId!==ipid)return;ipid=null;ist=null;saveImgSoon()};
+ip.addEventListener("pointerup",ipEnd);ip.addEventListener("pointercancel",ipEnd);
+function imgUndo(){const u=IMG.undo.pop();if(!u){beep(200);return}IMG.ctx.putImageData(u,0,0);saveImgSoon();beep(330)}
+function imgClear(){IMG.ctx.fillStyle="#fff";IMG.ctx.fillRect(0,0,IMG.W,IMG.H);IMG.undo=[];clearTimeout(saveT);idb.del("p:"+IMG.u.id)}
+
+/* ================= Voksenmeny: PIN-beskyttet opplasting til GitHub ================= */
+const canAdmin=location.hostname.endsWith("github.io")||/[?&]admin\b/.test(location.search);
+let TOK=null,fails=0,lockUntil=0,srcImg=null,uCan=null;
+const adm=$("adm"),secs=["aSetup","aPin","aMain"];
+const showSec=id=>secs.forEach(s=>$(s).hidden=s!==id);
+const msg=(id,t,err)=>{const m=$(id);m.textContent=t;m.classList.toggle("err",!!err)};
+const b64e=u8=>{let s="";for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0));
+const b64u=s=>b64e(new TextEncoder().encode(s)),unb64u=s=>new TextDecoder().decode(b64d(s));
+async function keyFrom(pin,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function seal(pin,tok){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await keyFrom(pin,salt),new TextEncoder().encode(tok)));localStorage.setItem(AKEY,JSON.stringify({s:b64e(salt),i:b64e(iv),c:b64e(ct)}))}
+async function unseal(pin){const o=JSON.parse(localStorage.getItem(AKEY));const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(o.i)},await keyFrom(pin,b64d(o.s)),b64d(o.c));return new TextDecoder().decode(pt)}
+const hasSeal=()=>{try{return!!localStorage.getItem(AKEY)}catch(e){return false}};
+const ghH=t=>({Authorization:"Bearer "+t,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
+const gh=(path,opt={})=>fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path}`,{...opt,headers:{...ghH(TOK),...(opt.body?{"Content-Type":"application/json"}:{})}});
+const ghErr=r=>r.status===401?"Nøkkelen er ugyldig eller utløpt.":(r.status===403||r.status===404)?"Nøkkelen mangler skrivetilgang til repoet.":`Feil fra GitHub (${r.status}).`;
+async function getIndex(){
+ const r=await gh(`/contents/tegninger/index.json?ref=${BRANCH}&t=${Date.now()}`);
+ if(r.status===404)return{items:[],sha:null};if(!r.ok)throw new Error(ghErr(r));
+ const j=await r.json();let data={};try{data=JSON.parse(unb64u(j.content))}catch(e){}
+ return{items:(Array.isArray(data.items)?data.items:[]).filter(okItem),sha:j.sha};
+}
+async function saveIndex(change,message){
+ for(let a=0;a<3;a++){
+  const{items,sha}=await getIndex(),next=change(items);
+  const r=await gh("/contents/tegninger/index.json",{method:"PUT",body:JSON.stringify({message,content:b64u(JSON.stringify({items:next},null,2)+"\n"),branch:BRANCH,...(sha?{sha}:{})})});
+  if(r.ok)return next;if(r.status!==409&&r.status!==422)throw new Error(ghErr(r));
+ }
+ throw new Error("Kunne ikke oppdatere listen. Prøv igjen.");
+}
+function openAdmin(){adm.hidden=false;if(TOK){showSec("aMain");renderList()}else if(hasSeal()){showSec("aPin");msg("pMsg","");$("pPin").value="";setTimeout(()=>$("pPin").focus(),50)}else{showSec("aSetup");msg("sMsg","")}}
+function closeAdmin(){adm.hidden=true;TOK=null;["sPin","sPin2","sTok","pPin"].forEach(i=>$(i).value="")}
+$("lock").hidden=!canAdmin;
+$("lock").addEventListener("click",openAdmin);
+$("admX").addEventListener("click",closeAdmin);
+adm.addEventListener("keydown",e=>{if(e.key==="Escape")closeAdmin()});
+$("sSave").addEventListener("click",async()=>{
+ const p=$("sPin").value.trim(),p2=$("sPin2").value.trim(),t=$("sTok").value.trim();
+ if(!/^\d{4,8}$/.test(p))return msg("sMsg","PIN må være 4–8 sifre.",1);
+ if(p!==p2)return msg("sMsg","PIN-kodene er ikke like.",1);
+ if(t.length<20)return msg("sMsg","Lim inn hele GitHub-nøkkelen.",1);
+ msg("sMsg","Sjekker nøkkelen …");
+ try{const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`,{headers:ghH(t)});
+  if(!r.ok)return msg("sMsg",ghErr(r),1);const j=await r.json();
+  if(j.permissions&&j.permissions.push===false)return msg("sMsg","Nøkkelen kan lese, men ikke skrive til repoet.",1);
+  await seal(p,t);TOK=t;$("sTok").value="";showSec("aMain");renderList();
+ }catch(e){msg("sMsg","Fikk ikke kontakt med GitHub.",1)}
+});
+async function tryPin(){
+ if(Date.now()<lockUntil)return msg("pMsg","For mange forsøk. Vent litt.",1);
+ const p=$("pPin").value.trim();if(!p)return;
+ try{TOK=await unseal(p);fails=0;$("pPin").value="";showSec("aMain");renderList()}
+ catch(e){fails++;$("pPin").value="";if(fails>=5){lockUntil=Date.now()+60000;fails=0;msg("pMsg","Feil PIN. Låst i ett minutt.",1)}else msg("pMsg","Feil PIN.",1)}
+}
+$("pGo").addEventListener("click",tryPin);
+$("pPin").addEventListener("keydown",e=>{if(e.key==="Enter")tryPin()});
+$("pReset").addEventListener("click",()=>{try{localStorage.removeItem(AKEY)}catch(e){}showSec("aSetup");msg("sMsg","Sett opp PIN og nøkkel på nytt.")});
+$("aForget").addEventListener("click",()=>{try{localStorage.removeItem(AKEY)}catch(e){}closeAdmin()});
+$("aLock").addEventListener("click",closeAdmin);
+/* bildebehandling: skaler og gjør om til rene svarte streker */
+function processUp(){
+ if(!srcImg)return;let w=srcImg.naturalWidth||1200,h=srcImg.naturalHeight||900;const big=Math.max(w,h);
+ const s=big>1600?1600/big:big<1000?1000/big:1;const W=Math.round(w*s),H=Math.round(h*s);
+ uCan=uCan||$("uPrev");uCan.width=W;uCan.height=H;const c=uCan.getContext("2d",{willReadFrequently:true});
+ c.fillStyle="#fff";c.fillRect(0,0,W,H);c.drawImage(srcImg,0,0,W,H);
+ const im=c.getImageData(0,0,W,H),d=im.data,thr=+$("uThr").value;
+ for(let j=0;j<d.length;j+=4){const v=(d[j]*.3+d[j+1]*.59+d[j+2]*.11)<thr?0:255;d[j]=d[j+1]=d[j+2]=v;d[j+3]=255}
+ c.putImageData(im,0,0);uCan.hidden=false;upReady();
+}
+const upReady=()=>{$("uGo").disabled=!(srcImg&&$("uName").value.trim())};
+$("uFile").addEventListener("change",async e=>{
+ const f=e.target.files[0];srcImg=null;$("uPrev").hidden=true;upReady();if(!f)return;
+ const im=new Image();im.src=URL.createObjectURL(f);
+ try{await im.decode();srcImg=im;if(!$("uName").value.trim())$("uName").value=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,40);processUp();msg("uMsg","Sjekk at strekene er hele. Juster terskelen om nødvendig.")}
+ catch(err){msg("uMsg","Klarte ikke å lese bildet.",1)}
+});
+$("uThr").addEventListener("input",processUp);
+$("uName").addEventListener("input",upReady);
+const slug=n=>(n.toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"o").replace(/å/g,"a").normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"tegning");
+$("uGo").addEventListener("click",async()=>{
+ const name=$("uName").value.trim().slice(0,40);if(!srcImg||!name||!TOK)return;
+ $("uGo").disabled=true;msg("uMsg","Laster opp …");
+ try{
+  const blob=await new Promise(r=>uCan.toBlob(r,"image/png"));
+  const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(",")[1]);fr.readAsDataURL(blob)});
+  const id=slug(name)+"-"+Date.now().toString(36),file=id+".png",item={id,n:name,file};
+  const r=await gh(`/contents/tegninger/${file}`,{method:"PUT",body:JSON.stringify({message:`Ny tegning: ${name}`,content:b64,branch:BRANCH})});
+  if(!r.ok)throw new Error(ghErr(r));
+  await saveIndex(items=>[...items.filter(x=>x.id!==id),item],`Legg til ${name} i tegneboka`);
+  pendingSrc[id]=uCan.toDataURL("image/png");PENDING.push(item);if(!UP.find(u=>u.id===id))UP.push(item);
+  thumbs();renderList();
+  srcImg=null;$("uFile").value="";$("uName").value="";$("uPrev").hidden=true;
+  msg("uMsg",`«${name}» er lastet opp. Den vises for alle i løpet av et par minutter.`);
+ }catch(e){msg("uMsg",e.message||"Opplasting feilet.",1)}
+ upReady();
+});
+function renderList(){
+ $("uList").innerHTML=UP.length?UP.map(u=>`<li><span>${esc(u.n)}</span><button class="lnk" data-del="${esc(u.id)}">Slett</button></li>`).join(""):"<li>Ingen ennå.</li>";
+}
+$("uList").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-del]");if(!b||!TOK)return;
+ if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Trykk igjen for å slette";return}
+ const id=b.dataset.del,u=UP.find(x=>x.id===id);if(!u)return;b.disabled=true;b.textContent="Sletter …";
+ try{
+  await saveIndex(items=>items.filter(x=>x.id!==id),`Fjern ${u.n} fra tegneboka`);
+  const r=await gh(`/contents/tegninger/${u.file}?ref=${BRANCH}`);
+  if(r.ok){const j=await r.json();await gh(`/contents/tegninger/${u.file}`,{method:"DELETE",body:JSON.stringify({message:`Slett ${u.n}`,sha:j.sha,branch:BRANCH})})}
+  UP=UP.filter(x=>x.id!==id);PENDING=PENDING.filter(x=>x.id!==id);idb.del("p:"+id);thumbs();renderList();
+ }catch(err){b.disabled=false;b.dataset.ok="";b.textContent="Slett";msg("uMsg",err.message,1)}
+});
+
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-thumbs();pal();sndIcon();setMode(["brush","clip"].includes(st.mode)?st.mode:"fill");route();
+thumbs();pal();sndIcon();setMode(["brush","clip"].includes(st.mode)?st.mode:"fill");route();loadUploads();
 }
 </script>
 </body>
